@@ -1,3 +1,5 @@
+![JR Hokkaido Style PIDS Overview](fig/overview.png)
+
 # JR Hokkaido Style PIDS
 
 [日本語](README.md) | English | [简体中文](README.cn.md)
@@ -6,8 +8,10 @@ This resource pack adds PIDS presets inspired by JR Hokkaido departure boards.
 
 Included styles:
 
-- Three-color LED style, inspired by Sapporo and Shin-Sapporo stations
-- Full-color LED style, inspired by Eniwa and New Chitose Airport stations
+- Navy housing / Three-color LED style, inspired by Sapporo and Shin-Sapporo stations
+- Navy housing / Full-color LED style, inspired by Eniwa and New Chitose Airport stations
+- Gray housing / Three-color LED style, inspired by Teine, Tomakomai, and other stations
+- Gray housing / Full-color LED style, inspired by Minami-Chitose station
 
 Both concourse-facing and platform-facing variants are included.
 

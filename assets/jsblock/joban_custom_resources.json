@@ -2,10 +2,10 @@
   "pids_images": [
     {
       "id": "jrh_like_pids",
-      "name": "JR北海道風 3色方式発車標（ホーム向け）",
+      "name": "JR北海道風 3色方式発車標（ホーム向け・紺色筐体）",
       "thumbnail": "jsblock:textures/pids.png",
       "scriptFiles": [
-        "jsblock:scripts/jrh_pids_home_renderer.js",
+        "jsblock:scripts/jrh_pids_home_navy_renderer.js",
         "jsblock:scripts/jrh_pids_previous_station_http.js",
         "jsblock:scripts/jrh_pids_previous_station_http_async.js",
         "jsblock:scripts/jrh_pids_debug_control.js"
@@ -28,10 +28,10 @@
     },
     {
       "id": "jrh_like_pids_fc",
-      "name": "JR北海道風 フルカラー方式発車標（ホーム向け）",
+      "name": "JR北海道風 フルカラー方式発車標（ホーム向け・紺色筐体）",
       "thumbnail": "jsblock:textures/pids_fc.png",
       "scriptFiles": [
-        "jsblock:scripts/jrh_pids_home_renderer.js",
+        "jsblock:scripts/jrh_pids_home_navy_renderer.js",
         "jsblock:scripts/jrh_pids_previous_station_http.js",
         "jsblock:scripts/jrh_pids_previous_station_http_async.js",
         "jsblock:scripts/jrh_pids_debug_control.js"
@@ -54,10 +54,10 @@
     },
     {
       "id": "jrh_like_pids_lcd",
-      "name": "JR北海道風 3色方式発車標（コンコース向け）",
+      "name": "JR北海道風 3色方式発車標（コンコース向け・紺色筐体）",
       "thumbnail": "jsblock:textures/pids_lcd.png",
       "scriptFiles": [
-        "jsblock:scripts/jrh_pids_lcd_renderer.js"
+        "jsblock:scripts/jrh_pids_lcd_navy_renderer.js"
       ],
       "scriptInput": {
         "backgroundColor": "05051F",
@@ -75,13 +75,107 @@
     },
     {
       "id": "jrh_like_pids_lcd_fc",
-      "name": "JR北海道風 フルカラー方式発車標（コンコース向け）",
+      "name": "JR北海道風 フルカラー方式発車標（コンコース向け・紺色筐体）",
       "thumbnail": "jsblock:textures/pids_lcd_fc.png",
       "scriptFiles": [
-        "jsblock:scripts/jrh_pids_lcd_renderer.js"
+        "jsblock:scripts/jrh_pids_lcd_navy_renderer.js"
       ],
       "scriptInput": {
         "backgroundColor": "1D2053",
+        "fullColorMode": true,
+        "arrivalWarningSeconds": 25,
+        "arrivalWarningBlinkIntervalMs": 500,
+        "languageSwitchIntervalMs": 5000,
+        "messageMarqueeSecondsPerCharacter": 0.33,
+        "delayDisplayEnabled": false,
+        "arrivalWarningText": "列車がまいります。",
+        "outOfServiceText": "回送|Out Of Service",
+        "directionText": "発車ご案内 Train Infomation",
+        "noTrainText": "調整中"
+      }
+    },
+    {
+      "id": "jrh_like_pids_gray",
+      "name": "JR北海道風 3色方式発車標（ホーム向け・ねずみ色筐体）",
+      "thumbnail": "jsblock:textures/pids.png",
+      "scriptFiles": [
+        "jsblock:scripts/jrh_pids_home_gray_renderer.js",
+        "jsblock:scripts/jrh_pids_previous_station_http.js",
+        "jsblock:scripts/jrh_pids_previous_station_http_async.js",
+        "jsblock:scripts/jrh_pids_debug_control.js"
+      ],
+      "scriptInput": {
+        "backgroundColor": "1E1E1E",
+        "fullColorMode": false,
+        "arrivalWarningSeconds": 25,
+        "arrivalWarningBlinkIntervalMs": 700,
+        "previousStationHttpDimension": 0,
+        "languageSwitchIntervalMs": 5000,
+        "messageMarqueeSecondsPerCharacter": 0.33,
+        "delayDisplayEnabled": false,
+        "arrivalWarningText": "列車がまいります。",
+        "previousStationDepartureText": "隣の駅を出ました。",
+        "outOfServiceText": "回送|Out Of Service",
+        "directionText": "発車ご案内 Train Infomation",
+        "noTrainText": "調整中"
+      }
+    },
+    {
+      "id": "jrh_like_pids_gray_fc",
+      "name": "JR北海道風 フルカラー方式発車標（ホーム向け・ねずみ色筐体）",
+      "thumbnail": "jsblock:textures/pids_fc.png",
+      "scriptFiles": [
+        "jsblock:scripts/jrh_pids_home_gray_renderer.js",
+        "jsblock:scripts/jrh_pids_previous_station_http.js",
+        "jsblock:scripts/jrh_pids_previous_station_http_async.js",
+        "jsblock:scripts/jrh_pids_debug_control.js"
+      ],
+      "scriptInput": {
+        "backgroundColor": "1E1E1E",
+        "fullColorMode": true,
+        "arrivalWarningSeconds": 25,
+        "arrivalWarningBlinkIntervalMs": 700,
+        "previousStationHttpDimension": 0,
+        "languageSwitchIntervalMs": 5000,
+        "messageMarqueeSecondsPerCharacter": 0.33,
+        "delayDisplayEnabled": false,
+        "arrivalWarningText": "列車がまいります。",
+        "previousStationDepartureText": "隣の駅を出ました。",
+        "outOfServiceText": "回送|Out Of Service",
+        "directionText": "発車ご案内 Train Infomation",
+        "noTrainText": "調整中"
+      }
+    },
+    {
+      "id": "jrh_like_pids_lcd_gray",
+      "name": "JR北海道風 3色方式発車標（コンコース向け・ねずみ色筐体）",
+      "thumbnail": "jsblock:textures/pids_lcd.png",
+      "scriptFiles": [
+        "jsblock:scripts/jrh_pids_lcd_gray_renderer.js"
+      ],
+      "scriptInput": {
+        "backgroundColor": "1E1E1E",
+        "fullColorMode": false,
+        "arrivalWarningSeconds": 25,
+        "arrivalWarningBlinkIntervalMs": 500,
+        "languageSwitchIntervalMs": 5000,
+        "messageMarqueeSecondsPerCharacter": 0.33,
+        "delayDisplayEnabled": false,
+        "arrivalWarningText": "列車がまいります。",
+        "outOfServiceText": "回送|Out Of Service",
+        "directionText": "発車ご案内 Train Infomation",
+        "noTrainText": "調整中"
+      }
+    },
+    {
+      "id": "jrh_like_pids_lcd_gray_fc",
+      "name": "JR北海道風 フルカラー方式発車標（コンコース向け・ねずみ色筐体）",
+      "thumbnail": "jsblock:textures/pids_lcd_fc.png",
+      "scriptFiles": [
+        "jsblock:scripts/jrh_pids_lcd_gray_renderer.js"
+      ],
+      "scriptInput": {
+        "backgroundColor": "1E1E1E",
         "fullColorMode": true,
         "arrivalWarningSeconds": 25,
         "arrivalWarningBlinkIntervalMs": 500,
