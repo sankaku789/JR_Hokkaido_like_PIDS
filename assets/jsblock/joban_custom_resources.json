@@ -2,7 +2,7 @@
   "pids_images": [
     {
       "id": "jrh_like_pids",
-      "name": "JR北海道風 3色方式発車標（ホーム向け・紺色筐体・ゴシック体）",
+      "name": "JRH風 3色式発車標（ホーム向け・紺色筐体・ゴシック体）",
       "thumbnail": "jsblock:textures/pids.png",
       "scriptFiles": [
         "jsblock:scripts/jrh_pids_home_navy_renderer.js",
@@ -28,7 +28,7 @@
     },
     {
       "id": "jrh_like_pids_fc",
-      "name": "JR北海道風 フルカラー方式発車標（ホーム向け・紺色筐体・明朝体）",
+      "name": "JRH風 FC-LED式発車標（ホーム向け・紺色筐体・明朝体）",
       "thumbnail": "jsblock:textures/pids_fc.png",
       "scriptFiles": [
         "jsblock:scripts/jrh_pids_home_navy_renderer.js",
@@ -54,7 +54,7 @@
     },
     {
       "id": "jrh_like_pids_lcd",
-      "name": "JR北海道風 3色方式発車標（コンコース向け・紺色筐体・ゴシック体）",
+      "name": "JRH風 3色式発車標（コンコース向け・紺色筐体・ゴシック体）",
       "thumbnail": "jsblock:textures/pids_lcd.png",
       "scriptFiles": [
         "jsblock:scripts/jrh_pids_lcd_navy_renderer.js"
@@ -75,7 +75,7 @@
     },
     {
       "id": "jrh_like_pids_lcd_fc",
-      "name": "JR北海道風 フルカラー方式発車標（コンコース向け・紺色筐体・明朝体）",
+      "name": "JRH風 FC-LED式発車標（コンコース向け・紺色筐体・明朝体）",
       "thumbnail": "jsblock:textures/pids_lcd_fc.png",
       "scriptFiles": [
         "jsblock:scripts/jrh_pids_lcd_navy_renderer.js"
@@ -96,7 +96,7 @@
     },
     {
       "id": "jrh_like_pids_gray",
-      "name": "JR北海道風 3色方式発車標（ホーム向け・ねずみ色筐体・明朝体）",
+      "name": "JRH風 3色式発車標（ホーム向け・ねずみ色筐体・明朝体）",
       "thumbnail": "jsblock:textures/pids.png",
       "scriptFiles": [
         "jsblock:scripts/jrh_pids_home_gray_renderer.js",
@@ -122,7 +122,7 @@
     },
     {
       "id": "jrh_like_pids_gray_fc",
-      "name": "JR北海道風 フルカラー方式発車標（ホーム向け・ねずみ色筐体・明朝体）",
+      "name": "JRH風 FC-LED式発車標（ホーム向け・ねずみ色筐体・明朝体）",
       "thumbnail": "jsblock:textures/pids_fc.png",
       "scriptFiles": [
         "jsblock:scripts/jrh_pids_home_gray_renderer.js",
@@ -148,7 +148,7 @@
     },
     {
       "id": "jrh_like_pids_lcd_gray",
-      "name": "JR北海道風 3色方式発車標（コンコース向け・ねずみ色筐体・明朝体）",
+      "name": "JRH風 3色式発車標（コンコース向け・ねずみ色筐体・明朝体）",
       "thumbnail": "jsblock:textures/pids_lcd.png",
       "scriptFiles": [
         "jsblock:scripts/jrh_pids_lcd_gray_renderer.js"
@@ -169,7 +169,7 @@
     },
     {
       "id": "jrh_like_pids_lcd_gray_fc",
-      "name": "JR北海道風 フルカラー方式発車標（コンコース向け・ねずみ色筐体・明朝体）",
+      "name": "JRH風 FC-LED式発車標（コンコース向け・ねずみ色筐体・明朝体）",
       "thumbnail": "jsblock:textures/pids_lcd_fc.png",
       "scriptFiles": [
         "jsblock:scripts/jrh_pids_lcd_gray_renderer.js"
