@@ -1113,14 +1113,6 @@ function jrhDrawLedPanelInset(g, x, y, width, height, thickness) {
     g.fillRect(ix + iw - Math.max(1, Math.floor(t / 2)), iy, Math.max(1, Math.floor(t / 2)), ih);
 }
 
-/** 紺色筐体の英語表示時にのりば番号左へ「Track / No.」の2段ラベルを描画する。 */
-function jrhDrawTrackNoLabel(g, color, x, y, width, height, font) {
-    let halfH = height * 0.46;
-    let halfRows = Math.max(8, Math.round(JRH_LED_MATRIX_ROWS * 0.44));
-    jrhDrawLedText(g, "Track", color, x, y + height * 0.04, width, halfH, font, "right", true, halfRows);
-    jrhDrawLedText(g, "No.", color, x, y + height * 0.50, width, halfH, font, "right", true, halfRows);
-}
-
 /** ねずみ色筐体の白ヘッダーバー右端に縦書き「のりば」欄を描画する。 */
 function jrhDrawHeaderNoribaBox(g, x, y, width, height, serif) {
     let ix = Math.round(x);

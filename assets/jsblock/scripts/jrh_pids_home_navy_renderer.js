@@ -315,7 +315,6 @@ function jrhHomePaintCanvas(canvas, theme, headerText, rowModels) {
     let ledH = Math.round(ROW_HEIGHT * sy);
     let textFont = jrhGetDotFont(10.0 * unit, useSerif);
     let clockFont = jrhGetDotFont(11.2 * unit, useSerif);
-    let trackFont = jrhGetDotFont(4.2 * unit, useSerif);
     let insetThickness = Math.max(2, Math.round(0.35 * unit));
 
     for(let row = 0; row < 2; row++) {
@@ -325,7 +324,7 @@ function jrhHomePaintCanvas(canvas, theme, headerText, rowModels) {
 
         let model = rowModels[row];
         if(model != null) {
-            jrhHomePaintLedRow(g, model, ledX, ledW, rowY, ledH, sy, textFont, clockFont, trackFont);
+            jrhHomePaintLedRow(g, model, ledX, ledW, rowY, ledH, sy, textFont, clockFont);
         }
 
         jrhApplyLedEffects(g, ledX, rowY, ledW, ledH, JRH_LED_MATRIX_ROWS);
@@ -334,7 +333,7 @@ function jrhHomePaintCanvas(canvas, theme, headerText, rowModels) {
 }
 
 /** ホーム発車標のLED1行分を描画する。 */
-function jrhHomePaintLedRow(g, model, ledX, ledW, rowY, rowHeight, sy, textFont, clockFont, trackFont) {
+function jrhHomePaintLedRow(g, model, ledX, ledW, rowY, rowHeight, sy, textFont, clockFont) {
     let sx = ledW / 155.0;
     if(model.kind == "notice") {
         jrhDrawLedText(g, model.text, model.color,
@@ -354,14 +353,9 @@ function jrhHomePaintLedRow(g, model, ledX, ledW, rowY, rowHeight, sy, textFont,
     }
 
     if(model.kind == "outOfService") {
-        let isEnglish = jrhIsLatinText(model.text);
         jrhDrawLedText(g, model.text, model.color,
             ledX + 1.5 * sx, rowY, 52 * sx, rowHeight, textFont, "left", true);
         if(model.platform != "") {
-            if(isEnglish) {
-                jrhDrawTrackNoLabel(g, model.platformColor,
-                    ledX + 133.5 * sx, rowY + rowHeight * 0.08, 11.5 * sx, rowHeight * 0.84, trackFont);
-            }
             jrhDrawLedText(g, model.platform, model.platformColor,
                 ledX + 145.5 * sx, rowY, 8 * sx, rowHeight, clockFont, "right", true);
         }
@@ -371,7 +365,6 @@ function jrhHomePaintLedRow(g, model, ledX, ledW, rowY, rowHeight, sy, textFont,
     if(model.kind == "arrival") {
         let routeText = model.routeNumber;
         let destText = model.destination;
-        let isEnglish = jrhIsLatinText(model.routeNumber) || jrhIsLatinText(model.destination);
 
         if(model.routeBgColor != null) {
             g.setColor(jrhAwtColor(jrhAdjustRouteLedColor(model.routeBgColor)));
@@ -384,18 +377,11 @@ function jrhHomePaintLedRow(g, model, ledX, ledW, rowY, rowHeight, sy, textFont,
         jrhDrawLedText(g, model.departure, model.departureColor,
             ledX + 55.5 * sx, rowY, 31 * sx, rowHeight, clockFont, "left", true);
 
-        let showTrackNo = !model.platformHidden && model.platform != "" && isEnglish;
-        let destinationWidth = model.platformHidden
-            ? 64 * sx
-            : (showTrackNo ? 42 * sx : 52 * sx);
+        let destinationWidth = model.platformHidden ? 64 * sx : 52 * sx;
         jrhDrawLedText(g, destText, model.destinationColor,
             ledX + 89.0 * sx, rowY, destinationWidth, rowHeight, textFont, "left", true);
 
         if(!model.platformHidden && model.platform != "") {
-            if(showTrackNo) {
-                jrhDrawTrackNoLabel(g, model.platformColor,
-                    ledX + 133.0 * sx, rowY + rowHeight * 0.08, 12 * sx, rowHeight * 0.84, trackFont);
-            }
             jrhDrawLedText(g, model.platform, model.platformColor,
                 ledX + 145.5 * sx, rowY, 8 * sx, rowHeight, clockFont, "right", true);
         }

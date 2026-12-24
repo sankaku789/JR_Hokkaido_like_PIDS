@@ -254,7 +254,6 @@ function jrhLcdPaintCanvas(canvas, pidsW, pidsH, theme, headerText, rowModels) {
     let textFont = jrhGetDotFont(9.8 * unit, useSerif);
     let clockFont = jrhGetDotFont(11.0 * unit, useSerif);
     let msgFont = jrhGetDotFont(9.0 * unit, useSerif);
-    let trackFont = jrhGetDotFont(4.0 * unit, useSerif);
     let insetThickness = Math.max(2, Math.round(0.32 * unit));
 
     for(let row = 0; row < ROW_COUNT; row++) {
@@ -264,7 +263,7 @@ function jrhLcdPaintCanvas(canvas, pidsW, pidsH, theme, headerText, rowModels) {
 
         let model = rowModels[row];
         if(model != null) {
-            jrhLcdPaintLedRow(g, model, ledX, ledW, rowY, ledH, py, textFont, clockFont, msgFont, trackFont);
+            jrhLcdPaintLedRow(g, model, ledX, ledW, rowY, ledH, py, textFont, clockFont, msgFont);
         }
 
         jrhApplyLedEffects(g, ledX, rowY, ledW, ledH, JRH_LED_MATRIX_ROWS);
@@ -273,7 +272,7 @@ function jrhLcdPaintCanvas(canvas, pidsW, pidsH, theme, headerText, rowModels) {
 }
 
 /** LCD発車標のLED1行分を描画する。 */
-function jrhLcdPaintLedRow(g, model, ledX, ledW, rowY, rowHeight, py, textFont, clockFont, msgFont, trackFont) {
+function jrhLcdPaintLedRow(g, model, ledX, ledW, rowY, rowHeight, py, textFont, clockFont, msgFont) {
     let sx = ledW / 156.0;
     if(model.kind == "notice") {
         jrhDrawLedText(g, model.text, model.color,
@@ -295,7 +294,6 @@ function jrhLcdPaintLedRow(g, model, ledX, ledW, rowY, rowHeight, py, textFont, 
     if(model.kind == "arrival") {
         let routeText = model.routeNumber;
         let destText = model.destination;
-        let isEnglish = jrhIsLatinText(model.routeNumber) || jrhIsLatinText(model.destination);
 
         if(model.routeBgColor != null) {
             g.setColor(jrhAwtColor(jrhAdjustRouteLedColor(model.routeBgColor)));
@@ -308,18 +306,11 @@ function jrhLcdPaintLedRow(g, model, ledX, ledW, rowY, rowHeight, py, textFont, 
         jrhDrawLedText(g, model.departure, model.departureColor,
             ledX + 56.0 * sx, rowY, 31 * sx, rowHeight, clockFont, "left", true);
 
-        let showTrackNo = !model.platformHidden && model.platform != "" && isEnglish;
-        let destinationWidth = model.platformHidden
-            ? 64 * sx
-            : (showTrackNo ? 42 * sx : 53 * sx);
+        let destinationWidth = model.platformHidden ? 64 * sx : 53 * sx;
         jrhDrawLedText(g, destText, model.destinationColor,
             ledX + 89.5 * sx, rowY, destinationWidth, rowHeight, textFont, "left", true);
 
         if(!model.platformHidden && model.platform != "") {
-            if(showTrackNo) {
-                jrhDrawTrackNoLabel(g, model.platformColor,
-                    ledX + 134.0 * sx, rowY + rowHeight * 0.08, 12 * sx, rowHeight * 0.84, trackFont);
-            }
             jrhDrawLedText(g, model.platform, model.platformColor,
                 ledX + 146.5 * sx, rowY, 8 * sx, rowHeight, clockFont, "right", true);
         }
