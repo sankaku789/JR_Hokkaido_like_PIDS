@@ -119,7 +119,7 @@ function jrhLcdFrameGetLedRects(canvas) {
     const ROW_COUNT = 4;
     let unit = Math.min(canvas.width / 160.0, canvas.height / 72.0);
     const FRAME_MARGIN_Y = 1.6 * unit;
-    const CONTENT_PAD_X = 7.5 * unit;
+    const CONTENT_PAD_X = 10.5 * unit;
     const HEADER_TOP = FRAME_MARGIN_Y + 1.4 * unit;
     const HEADER_HEIGHT = 8.6 * unit;
     const HEADER_GAP = 1.6 * unit;
@@ -198,7 +198,7 @@ function jrhLcdFramePaintMarqueeRows(canvas, rowModels) {
     let ch = canvas.height;
     let unit = Math.min(cw / 160.0, ch / 72.0);
     const FRAME_MARGIN_Y = 1.6 * unit;
-    const CONTENT_PAD_X = 7.5 * unit;
+    const CONTENT_PAD_X = 10.5 * unit;
     const HEADER_TOP = FRAME_MARGIN_Y + 1.4 * unit;
     const HEADER_HEIGHT = 8.6 * unit;
     const HEADER_GAP = 1.6 * unit;
@@ -240,10 +240,10 @@ function jrhLcdFramePaintCanvas(canvas, bgColor, theme, headerText, platformHidd
     let ch = canvas.height;
     let unit = Math.min(cw / 160.0, ch / 72.0);
 
-    const FRAME_MARGIN_X = 2.6 * unit;
+    const FRAME_MARGIN_X = 3.2 * unit;
     const FRAME_MARGIN_Y = 1.6 * unit;
     const BORDER_THICKNESS = Math.max(1, 0.6 * unit);
-    const CONTENT_PAD_X = 7.5 * unit;
+    const CONTENT_PAD_X = 10.5 * unit;
     const HEADER_TOP = FRAME_MARGIN_Y + 1.4 * unit;
     const HEADER_HEIGHT = 8.6 * unit;
     const HEADER_GAP = 1.6 * unit;

@@ -113,7 +113,7 @@ function jrhLcdGetLedRects(canvas, pidsW, pidsH) {
     const ROW_COUNT = 4;
     let px = canvas.width / Math.max(1, Number(pidsW) || 160);
     let py = canvas.height / Math.max(1, Number(pidsH) || 72);
-    let outerPaddingX = 6.5 * px;
+    let outerPaddingX = 9.5 * px;
     let outerPaddingY = 1.8 * py;
     let headerHeight = 9.8 * py;
     let rowGap = 1.4 * py;
@@ -190,7 +190,7 @@ function jrhLcdPaintMarqueeRows(canvas, pidsW, pidsH, theme, rowModels) {
     let ch = canvas.height;
     let px = cw / Math.max(1, Number(pidsW) || 160);
     let py = ch / Math.max(1, Number(pidsH) || 72);
-    let outerPaddingX = 6.5 * px;
+    let outerPaddingX = 9.5 * px;
     let outerPaddingY = 1.8 * py;
     let headerHeight = 9.8 * py;
     let rowGap = 1.4 * py;
@@ -229,7 +229,7 @@ function jrhLcdPaintCanvas(canvas, pidsW, pidsH, theme, headerText, rowModels) {
     let ch = canvas.height;
     let px = cw / Math.max(1, Number(pidsW) || 160);
     let py = ch / Math.max(1, Number(pidsH) || 72);
-    let outerPaddingX = 6.5 * px;
+    let outerPaddingX = 9.5 * px;
     let outerPaddingY = 1.8 * py;
     let headerHeight = 9.8 * py;
     let rowGap = 1.4 * py;

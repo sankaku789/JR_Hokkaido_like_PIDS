@@ -172,7 +172,7 @@ function jrhHomeFrameRender(ctx, state, pids, theme) {
 function jrhHomeFrameGetLedRects(canvas) {
     let sx = canvas.width / 160.0;
     let sy = canvas.height / 48.0;
-    const CONTENT_PAD_X = 7.5 * sx;
+    const CONTENT_PAD_X = 10.5 * sx;
     const HEADER_HEIGHT_TOTAL = 12.6 * sy;
     const ROW_HEIGHT = 15.2 * sy;
     const ROW_GAP = 2.4 * sy;
@@ -261,7 +261,7 @@ function jrhHomeFramePaintMarqueeRows(canvas, rowModels) {
     let sx = cw / 160.0;
     let sy = ch / 48.0;
     let unit = Math.min(sx, sy);
-    const CONTENT_PAD_X = 7.5 * sx;
+    const CONTENT_PAD_X = 10.5 * sx;
     const HEADER_HEIGHT_TOTAL = 12.6 * sy;
     const ROW_HEIGHT = 15.2 * sy;
     const ROW_GAP = 2.4 * sy;
@@ -300,10 +300,10 @@ function jrhHomeFramePaintCanvas(canvas, bgColor, theme, headerText, platformHid
     let sy = ch / 48.0;
     let unit = Math.min(sx, sy);
 
-    const FRAME_MARGIN_X = 2.6 * sx;
+    const FRAME_MARGIN_X = 3.2 * sx;
     const FRAME_MARGIN_Y = 1.4 * sy;
     const BORDER_THICKNESS = Math.max(1, 0.6 * unit);
-    const CONTENT_PAD_X = 7.5 * sx;
+    const CONTENT_PAD_X = 10.5 * sx;
     const HEADER_TOP = 2.6 * sy;
     const HEADER_HEIGHT = 8.4 * sy;
     const HEADER_HEIGHT_TOTAL = 12.6 * sy;

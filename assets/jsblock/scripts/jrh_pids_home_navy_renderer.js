@@ -171,7 +171,7 @@ function jrhHomeGetLedRects(canvas) {
     const HEADER_HEIGHT = 12.5;
     const ROW_HEIGHT = 15.2;
     const ROW_GAP = 2.6;
-    const SIDE_MARGIN = 6.5;
+    const SIDE_MARGIN = 9.5;
     let ledX = Math.round(SIDE_MARGIN * sx);
     let ledW = Math.round((160.0 - SIDE_MARGIN * 2) * sx);
     let ledH = Math.round(ROW_HEIGHT * sy);
@@ -260,7 +260,7 @@ function jrhHomePaintMarqueeRows(canvas, theme, rowModels) {
     const HEADER_HEIGHT = 12.5;
     const ROW_HEIGHT = 15.2;
     const ROW_GAP = 2.6;
-    const SIDE_MARGIN = 6.5;
+    const SIDE_MARGIN = 9.5;
 
     let useSerif = Boolean(theme.showRouteColor);
     let ledX = Math.round(SIDE_MARGIN * sx);
@@ -297,7 +297,7 @@ function jrhHomePaintCanvas(canvas, theme, headerText, rowModels) {
     const HEADER_HEIGHT = 12.5;
     const ROW_HEIGHT = 15.2;
     const ROW_GAP = 2.6;
-    const SIDE_MARGIN = 6.5;
+    const SIDE_MARGIN = 9.5;
 
     jrhConfigureGraphics(g);
 
