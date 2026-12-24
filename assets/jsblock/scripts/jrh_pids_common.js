@@ -18,7 +18,9 @@ const COLOR_YELLOW = 0xFFFF00;
 const WHITE_TEXTURE = "mtr:textures/block/white.png";
 const PIDS_FONT = "jsblock:unifont";
 const JRH_DOT_FONT_ID = "jsblock:fonts/jf_dot_ayu_20.ttf";
+const JRH_DOT_FONT_FAMILY = "JF Dot Ayu Gothic 20";
 const JRH_DOT_SERIF_FONT_ID = "jsblock:fonts/kh_dot_hibiya_24.ttf";
+const JRH_DOT_SERIF_FONT_FAMILY = "KH Dot Hibiya 24";
 const JRH_LED_MATRIX_ROWS = 24;
 const JRH_LED_GRID_PITCH = 3;
 const JRH_LED_BRIGHTNESS_OVERLAY_ALPHA = 84;
@@ -577,26 +579,43 @@ function jrhGetAwtFont(style, size, serif) {
     return font;
 }
 
+/** 同梱ドットフォントをJVM全体(GraphicsEnvironment)で1度だけ読み込み・登録して共有する。 */
+function jrhLoadSharedDotFont(fontId, expectedFamily) {
+    try {
+        let existing = new java.awt.Font(expectedFamily, java.awt.Font.PLAIN, 1);
+        if(String(existing.getFamily()) == expectedFamily) {
+            return existing;
+        }
+    } catch(e) {
+    }
+    try {
+        let loaded = Resources.readFont(Resources.id(fontId));
+        if(loaded != null) {
+            try {
+                java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(loaded);
+            } catch(regErr) {
+            }
+        }
+        return loaded;
+    } catch(e) {
+        return null;
+    }
+}
+
 /** LED用ドットフォントのベースを1度だけ読み込む。 */
 function jrhLoadDotFontBase(serif) {
     if(serif) {
         if(!jrhDotSerifFontLoaded) {
             jrhDotSerifFontLoaded = true;
-            try {
-                jrhDotSerifFontBase = Resources.readFont(Resources.id(JRH_DOT_SERIF_FONT_ID));
-            } catch(e) {
-                jrhDotSerifFontBase = null;
-            }
+            jrhDotSerifFontBase = jrhLoadSharedDotFont(
+                JRH_DOT_SERIF_FONT_ID, JRH_DOT_SERIF_FONT_FAMILY);
         }
         return jrhDotSerifFontBase;
     }
     if(!jrhDotFontLoaded) {
         jrhDotFontLoaded = true;
-        try {
-            jrhDotFontBase = Resources.readFont(Resources.id(JRH_DOT_FONT_ID));
-        } catch(e) {
-            jrhDotFontBase = null;
-        }
+        jrhDotFontBase = jrhLoadSharedDotFont(
+            JRH_DOT_FONT_ID, JRH_DOT_FONT_FAMILY);
     }
     return jrhDotFontBase;
 }
