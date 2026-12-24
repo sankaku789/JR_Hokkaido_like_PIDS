@@ -11,7 +11,7 @@
         "jsblock:scripts/jrh_pids_debug_control.js"
       ],
       "scriptInput": {
-        "backgroundColor": "05051F",
+        "backgroundColor": "000033",
         "fullColorMode": false,
         "arrivalWarningSeconds": 25,
         "arrivalWarningBlinkIntervalMs": 700,
@@ -37,7 +37,7 @@
         "jsblock:scripts/jrh_pids_debug_control.js"
       ],
       "scriptInput": {
-        "backgroundColor": "1D2053",
+        "backgroundColor": "222255",
         "fullColorMode": true,
         "arrivalWarningSeconds": 25,
         "arrivalWarningBlinkIntervalMs": 700,
@@ -60,7 +60,7 @@
         "jsblock:scripts/jrh_pids_lcd_navy_renderer.js"
       ],
       "scriptInput": {
-        "backgroundColor": "05051F",
+        "backgroundColor": "000033",
         "fullColorMode": false,
         "arrivalWarningSeconds": 25,
         "arrivalWarningBlinkIntervalMs": 500,
@@ -81,7 +81,7 @@
         "jsblock:scripts/jrh_pids_lcd_navy_renderer.js"
       ],
       "scriptInput": {
-        "backgroundColor": "1D2053",
+        "backgroundColor": "222255",
         "fullColorMode": true,
         "arrivalWarningSeconds": 25,
         "arrivalWarningBlinkIntervalMs": 500,

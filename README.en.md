@@ -54,4 +54,13 @@ Edit `scriptInput` for each preset in `assets/jsblock/joban_custom_resources.jso
 
 ## License
 
-This resource pack is distributed under CC BY-NC-SA 4.0.
+This resource pack (original and modified parts by the author) is distributed under CC BY-NC-SA 4.0 (see [LICENSE](LICENSE)).
+
+Bundled third-party fonts are excluded from CC BY-NC-SA 4.0 and remain subject to their respective license terms (see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) for details):
+
+- **JF-Dot-Ayu20** (`assets/jsblock/fonts/jf_dot_ayu_20.ttf`)
+  - Original: Ayu Visual Font (After X-TT Project) / TrueType conversion & distribution: Jikasei Font Koubou
+  - License: Public Domain (http://jikasei.me/font/jf-dotfont/)
+- **KH Dot Hibiya 24** (`assets/jsblock/fonts/kh_dot_hibiya_24.ttf`)
+  - Glyph copyright: Keitaro Hiraki / TrueType conversion & distribution: Jikasei Font Koubou
+  - License: SIL Open Font License 1.1 ([kh_dot_hibiya_24-ofl.txt](assets/jsblock/fonts/kh_dot_hibiya_24-ofl.txt) / http://jikasei.me/font/kh-dotfont/)

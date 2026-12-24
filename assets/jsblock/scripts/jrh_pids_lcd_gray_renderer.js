@@ -5,50 +5,15 @@ include(Resources.id("jsblock:scripts/jrh_pids_common.js"));
 const jrhLcdFrameMessageSwitchIntervalMs = 15000;
 const LCD_FRAME_MESSAGE_SCROLL_MIN_CHARS = 22;
 const LCD_FRAME_BG_FALLBACK = 0x1E1E1E;
-const LCD_FRAME_HEADER_BG = 0xFFFFFF;
+const LCD_FRAME_HEADER_BG = 0xD8DCE0;
 const LCD_FRAME_BORDER_COLOR = 0x050505;
-
-/** 角丸風の矩形を描画する。 */
-function jrhLcdFrameDrawRoundedRect(ctx, comment, x, y, width, height, radius, color) {
-    let r = Math.min(radius, width / 2, height / 2);
-    if(r <= 0.1) {
-        rectangle(ctx, comment, x, y, width, height, color);
-        return;
-    }
-    rectangle(ctx, comment + " center", x + r, y, width - r * 2, height, color);
-    rectangle(ctx, comment + " left", x, y + r, r, height - r * 2, color);
-    rectangle(ctx, comment + " right", x + width - r, y + r, r, height - r * 2, color);
-}
-
-/** 矩形の枠線（4辺）を描画する。 */
-function jrhLcdFrameDrawBorder(ctx, comment, x, y, width, height, thickness, color) {
-    rectangle(ctx, comment + " top", x, y, width, thickness, color);
-    rectangle(ctx, comment + " bottom", x, y + height - thickness, width, thickness, color);
-    rectangle(ctx, comment + " left", x, y, thickness, height, color);
-    rectangle(ctx, comment + " right", x + width - thickness, y, thickness, height, color);
-}
+const JRH_LCD_FRAME_CANVAS_TARGET_HEIGHT = 360;
 
 /** 枠付きLCD発車標全体を描画する。 */
 function jrhLcdFrameRender(ctx, state, pids, theme) {
+    const ROW_COUNT = 4;
     let w = pids.width;
     let h = pids.height;
-    let unit = Math.min(w / 160.0, h / 72.0);
-
-    const FRAME_MARGIN_X = 3.0 * unit;
-    const FRAME_MARGIN_Y = 2.5 * unit;
-    const BORDER_THICKNESS = Math.max(0.5, 0.7 * unit);
-    const CONTENT_PAD_X = 5.5 * unit;
-    const HEADER_TOP = FRAME_MARGIN_Y + 2.2 * unit;
-    const HEADER_HEIGHT = 10.0 * unit;
-    const HEADER_GAP = 2.2 * unit;
-    const BOTTOM_PAD = FRAME_MARGIN_Y + 2.2 * unit;
-    const ROW_GAP = 1.8 * unit;
-    const ROW_COUNT = 4;
-
-    let contentX = CONTENT_PAD_X;
-    let contentWidth = w - CONTENT_PAD_X * 2;
-    let rowsTop = HEADER_TOP + HEADER_HEIGHT + HEADER_GAP;
-    let rowHeight = (h - rowsTop - BOTTOM_PAD - ROW_GAP * (ROW_COUNT - 1)) / ROW_COUNT;
 
     let currentTimeMs = new Date().getTime();
     let languageSwitchIntervalMs = numberOrDefault(
@@ -56,55 +21,42 @@ function jrhLcdFrameRender(ctx, state, pids, theme) {
     let displayPhase = Math.floor(currentTimeMs / languageSwitchIntervalMs);
     let languageIndex = pids.isRowHidden(2) ? 0 : displayPhase;
     let showDelay = displayPhase % 4 >= 2;
+    let platformHidden = pids.isPlatformNumberHidden();
 
     let bgColor = parseColor(SCRIPT_INPUT.backgroundColor, LCD_FRAME_BG_FALLBACK);
-    rectangle(ctx, "LCD frame background", 0, 0, w, h, bgColor);
-
-    jrhLcdFrameDrawBorder(ctx, "LCD frame inner border",
-        FRAME_MARGIN_X, FRAME_MARGIN_Y,
-        w - FRAME_MARGIN_X * 2, h - FRAME_MARGIN_Y * 2,
-        BORDER_THICKNESS, LCD_FRAME_BORDER_COLOR);
-
-    jrhLcdFrameDrawRoundedRect(ctx, "LCD frame header bar",
-        contentX, HEADER_TOP, contentWidth, HEADER_HEIGHT,
-        1.2 * unit, LCD_FRAME_HEADER_BG);
 
     let headerMessage = pids.getCustomMessage(0);
     if(headerMessage == null || headerMessage.trim() == "") {
         headerMessage = SCRIPT_INPUT.directionText;
     }
-    let headerScale = 0.78 * unit;
-    let headerTextY = HEADER_TOP + Math.max(0.4, (HEADER_HEIGHT - 9 * headerScale) / 2);
-    drawText(ctx, "LCD frame header message", currentLanguage(headerMessage, languageIndex), COLOR_BLACK,
-        contentX + contentWidth / 2, headerTextY, contentWidth - 4 * unit, 9, headerScale, "center", true);
-
-    for(let row = 0; row < ROW_COUNT; row++) {
-        let rowY = rowsTop + row * (rowHeight + ROW_GAP);
-        rectangle(ctx, "LCD frame row " + row, contentX, rowY,
-            contentWidth, rowHeight, COLOR_BLACK);
-    }
+    let headerText = currentLanguage(headerMessage, languageIndex);
 
     let displayArrivals = getTopArrivalsByDepartureTime(pids, true, 3);
     let firstArrival = displayArrivals.length > 0 ? displayArrivals[0] : null;
-    let firstTrainRowY = rowsTop;
-    let firstStopsRowY = rowsTop + rowHeight + ROW_GAP;
+    let rowModels = [];
+    for(let i = 0; i < ROW_COUNT; i++) {
+        rowModels.push({kind: "empty"});
+    }
 
     if(firstArrival == null) {
-        let noTrainScale = 0.88 * unit;
-        let noTrainY = firstTrainRowY + Math.max(0.4, (rowHeight - 9 * noTrainScale) / 2);
-        drawText(ctx, "LCD frame no train", SCRIPT_INPUT.noTrainText, theme.noTrain,
-            contentX + 2.5 * unit, noTrainY, contentWidth - 5 * unit, 9, noTrainScale, "left", true);
+        rowModels[0] = {kind: "notice", text: jrhText(SCRIPT_INPUT.noTrainText), color: theme.noTrain};
     } else {
-        jrhLcdFrameDrawArrivalRow(ctx, pids, firstArrival, 0, firstTrainRowY, rowHeight,
-            contentX, contentWidth, unit, theme, languageIndex, showDelay);
-        jrhLcdFrameDrawStopsRow(ctx, firstArrival, 0, firstStopsRowY, rowHeight,
-            contentX, contentWidth, unit, theme, 0, currentTimeMs);
+        rowModels[0] = jrhLcdFrameBuildArrivalModel(firstArrival, platformHidden, theme, languageIndex, showDelay);
+        let stopsMessage = jrhLcdFrameGetTrainInfoMessage(firstArrival, 0, currentTimeMs);
+        let stopsScroll = Array.from(stopsMessage).length >= LCD_FRAME_MESSAGE_SCROLL_MIN_CHARS;
+        rowModels[1] = {
+            kind: "message",
+            text: stopsMessage,
+            color: theme.stops,
+            scroll: stopsScroll,
+            progress: stopsScroll ? jrhComputeMarqueeProgress(stopsMessage, currentTimeMs, null) : 0,
+            tick: stopsScroll ? jrhComputeMarqueeCacheTick(stopsMessage, currentTimeMs, null) : 0
+        };
     }
 
     for(let trainIndex = 1; trainIndex < 3; trainIndex++) {
         let arrival = trainIndex < displayArrivals.length ? displayArrivals[trainIndex] : null;
         let displayRow = trainIndex + 1;
-        let rowY = rowsTop + displayRow * (rowHeight + ROW_GAP);
 
         if(trainIndex == 2) {
             let secondMessage = pids.getCustomMessage(1);
@@ -125,8 +77,16 @@ function jrhLcdFrameRender(ctx, state, pids, theme) {
                 let marqueeProgress = !secondRowHidden && secondMessageScrolls
                     ? (messageCycleElapsed - jrhLcdFrameMessageSwitchIntervalMs) / secondMessageDurationMs
                     : null;
-                jrhLcdFrameDrawMessageRow(ctx, secondMessageText, rowY, rowHeight,
-                    contentX, contentWidth, unit, theme, marqueeProgress);
+                rowModels[displayRow] = {
+                    kind: "message",
+                    text: secondMessageText,
+                    color: theme.message,
+                    scroll: secondMessageScrolls,
+                    progress: secondMessageScrolls
+                        ? jrhComputeMarqueeProgress(secondMessageText, currentTimeMs, marqueeProgress) : 0,
+                    tick: secondMessageScrolls
+                        ? jrhComputeMarqueeCacheTick(secondMessageText, currentTimeMs, marqueeProgress) : 0
+                };
                 continue;
             }
         }
@@ -134,68 +94,255 @@ function jrhLcdFrameRender(ctx, state, pids, theme) {
         if(arrival == null) {
             continue;
         }
-        jrhLcdFrameDrawArrivalRow(ctx, pids, arrival, trainIndex, rowY, rowHeight,
-            contentX, contentWidth, unit, theme, languageIndex, showDelay);
+        rowModels[displayRow] = jrhLcdFrameBuildArrivalModel(arrival, platformHidden, theme, languageIndex, showDelay);
     }
+
+    let canvasSize = jrhComputeCanvasSize(w, h, JRH_LCD_FRAME_CANVAS_TARGET_HEIGHT);
+    let canvas = jrhEnsureCanvas(state, canvasSize.width, canvasSize.height);
+    let staticKey = jrhLcdFrameBuildCacheKey(canvasSize, bgColor, theme, headerText, platformHidden, rowModels, false);
+    let cacheKey = jrhLcdFrameBuildCacheKey(canvasSize, bgColor, theme, headerText, platformHidden, rowModels, true);
+    if(staticKey != state.jrhCanvasStaticKey) {
+        jrhLcdFramePaintCanvas(canvas, bgColor, theme, headerText, platformHidden, rowModels);
+        canvas.upload();
+        state.jrhCanvasStaticKey = staticKey;
+        state.jrhCanvasKey = cacheKey;
+    } else if(cacheKey != state.jrhCanvasKey) {
+        jrhLcdFramePaintMarqueeRows(canvas, rowModels);
+        state.jrhCanvasKey = cacheKey;
+    }
+
+    jrhDrawCanvas(ctx, "LCD frame PIDS canvas", canvas, w, h, jrhLcdFrameGetLedRects(canvas));
 }
 
-/** 枠付きLCD発車標の列車情報1行を描画する。 */
-function jrhLcdFrameDrawArrivalRow(ctx, pids, arrival, set, rowY, rowHeight, contentX, contentWidth, unit, theme, languageIndex, showDelay) {
+/** 枠付きLCD発車標のLED発光領域（キャンバス座標）を返す。 */
+function jrhLcdFrameGetLedRects(canvas) {
+    const ROW_COUNT = 4;
+    let unit = Math.min(canvas.width / 160.0, canvas.height / 72.0);
+    const FRAME_MARGIN_Y = 1.6 * unit;
+    const CONTENT_PAD_X = 7.5 * unit;
+    const HEADER_TOP = FRAME_MARGIN_Y + 1.4 * unit;
+    const HEADER_HEIGHT = 8.6 * unit;
+    const HEADER_GAP = 1.6 * unit;
+    const BOTTOM_PAD = FRAME_MARGIN_Y + 1.4 * unit;
+    const ROW_GAP = 1.2 * unit;
+    let rowsTop = HEADER_TOP + HEADER_HEIGHT + HEADER_GAP;
+    let rowHeight = (canvas.height - rowsTop - BOTTOM_PAD - ROW_GAP * (ROW_COUNT - 1)) / ROW_COUNT;
+    let ledX = Math.round(CONTENT_PAD_X);
+    let ledW = Math.round(canvas.width - CONTENT_PAD_X * 2);
+    let ledH = Math.round(rowHeight);
+    let rects = [];
+    for(let row = 0; row < ROW_COUNT; row++) {
+        rects.push({
+            x: ledX,
+            y: Math.round(rowsTop + row * (rowHeight + ROW_GAP)),
+            w: ledW,
+            h: ledH
+        });
+    }
+    return rects;
+}
+
+/** 枠付きLCD発車標の列車情報1行分の表示モデルを組み立てる。 */
+function jrhLcdFrameBuildArrivalModel(arrival, platformHidden, theme, languageIndex, showDelay) {
     let routeNumber = currentLanguage(arrival.routeNumber(), languageIndex);
     let departure = formatClock(jrhDisplayDepartureTime(arrival));
     let destination = currentDestinationOrDelay(arrival, languageIndex, showDelay);
-    let destinationColor = jrhIsDelayVisible(arrival, showDelay) ? COLOR_RED : theme.destination;
-    let textY = rowY + Math.max(0.4, (rowHeight - 9 * unit) / 2);
-    let sx = contentWidth / 154.0;
+    let destinationColor = jrhIsDelayVisible(arrival, showDelay) ? theme.warning : theme.destination;
+    let platform = platformHidden ? "" : currentLanguage(arrival.platformName(), languageIndex);
 
-    if(theme.showRouteColor && jrhRouteNumberIsPresent(routeNumber)) {
-        rectangle(ctx, "LCD frame route color " + set,
-            contentX + 3 * sx, rowY + 0.5, 50 * sx, rowHeight - 1, arrival.routeColor());
-    }
-
-    drawText(ctx, "LCD frame route " + set, routeNumber, theme.route,
-        contentX + 4 * sx, textY, 47 * sx, 9, 1.05 * unit, "left", true);
-    drawText(ctx, "LCD frame departure " + set, departure, theme.departure,
-        contentX + 60 * sx, textY - 0.4, 26 * sx, 9, 1.24 * unit, "left", "stretch");
-
-    let destinationWidth = pids.isPlatformNumberHidden() ? 56 * sx : 47 * sx;
-    drawText(ctx, "LCD frame destination " + set, destination, destinationColor,
-        contentX + 90 * sx, textY, destinationWidth, 9, 1.05 * unit, "left", true);
-
-    if(!pids.isPlatformNumberHidden()) {
-        drawText(ctx, "LCD frame platform " + set, currentLanguage(arrival.platformName(), languageIndex), theme.platform,
-            contentX + 150 * sx, textY - 0.2, 8 * sx, 9, 1.24 * unit, "right", "stretch");
-    }
+    return {
+        kind: "arrival",
+        routeNumber: routeNumber,
+        routeBgColor: theme.showRouteColor && jrhRouteNumberIsPresent(routeNumber)
+            ? arrival.routeColor() : null,
+        routeColor: jrhResolveRouteTextColor(theme, arrival),
+        departure: departure,
+        departureColor: theme.departure,
+        destination: destination,
+        destinationColor: destinationColor,
+        platform: platform,
+        platformColor: theme.platform,
+        platformHidden: platformHidden
+    };
 }
 
-/** 枠付きLCD発車標の2段目に編成・停車駅案内を表示する。 */
-function jrhLcdFrameDrawStopsRow(ctx, arrival, set, rowY, rowHeight, contentX, contentWidth, unit, theme, languageIndex, currentTimeMs) {
-    let message = jrhLcdFrameGetTrainInfoMessage(arrival, languageIndex, currentTimeMs);
-    let trainInfoTheme = {message: theme.stops};
-    jrhLcdFrameDrawMessageRow(ctx, message, rowY, rowHeight, contentX, contentWidth, unit, trainInfoTheme, null);
-}
-
-/** 枠付きLCD発車標の追加メッセージ行を描画する。 */
-function jrhLcdFrameDrawMessageRow(ctx, message, rowY, rowHeight, contentX, contentWidth, unit, theme, marqueeProgress) {
-    let scale = 0.88 * unit;
-    let sx = contentWidth / 154.0;
-    let textY = rowY + Math.max(0.4, (rowHeight - 9 * scale) / 2);
-    let text = createPidsText("LCD frame second message")
-        .text(message)
-        .color(theme.message)
-        .pos(contentX + 3 * sx, textY)
-        .size((contentWidth - 14 * sx) / scale, 9)
-        .scale(scale)
-        .leftAlign();
-    if(Array.from(message).length >= LCD_FRAME_MESSAGE_SCROLL_MIN_CHARS) {
-        text.marquee(getMessageMarqueeDuration(message));
-        if(marqueeProgress != null) {
-            text.withMarqueeProgress(marqueeProgress);
+/** 枠付きLCD発車標の再描画判定用キャッシュキーを生成する。 */
+function jrhLcdFrameBuildCacheKey(canvasSize, bgColor, theme, headerText, platformHidden, rowModels, includeTick) {
+    let parts = [
+        canvasSize.width, canvasSize.height,
+        bgColor, theme.showRouteColor ? 1 : 0,
+        platformHidden ? 1 : 0, headerText
+    ];
+    for(let i = 0; i < rowModels.length; i++) {
+        let m = rowModels[i];
+        if(m.kind == "arrival") {
+            parts.push("A", m.routeNumber, m.routeBgColor, m.routeColor,
+                m.departure, m.departureColor, m.destination, m.destinationColor,
+                m.platform, m.platformColor, m.platformHidden ? 1 : 0);
+        } else if(m.kind == "message") {
+            parts.push("M", m.text, m.color, m.scroll ? 1 : 0, includeTick ? m.tick : 0);
+        } else if(m.kind == "notice") {
+            parts.push("N", m.text, m.color);
+        } else {
+            parts.push("E");
         }
-    } else {
-        text.scaleXY();
     }
-    text.draw(ctx);
+    return parts.join("\u0001");
+}
+
+/** 枠付きLCD発車標のマーキー行だけを部分再描画・部分アップロードする。 */
+function jrhLcdFramePaintMarqueeRows(canvas, rowModels) {
+    const ROW_COUNT = 4;
+    let g = canvas.graphics;
+    let cw = canvas.width;
+    let ch = canvas.height;
+    let unit = Math.min(cw / 160.0, ch / 72.0);
+    const FRAME_MARGIN_Y = 1.6 * unit;
+    const CONTENT_PAD_X = 7.5 * unit;
+    const HEADER_TOP = FRAME_MARGIN_Y + 1.4 * unit;
+    const HEADER_HEIGHT = 8.6 * unit;
+    const HEADER_GAP = 1.6 * unit;
+    const BOTTOM_PAD = FRAME_MARGIN_Y + 1.4 * unit;
+    const ROW_GAP = 1.2 * unit;
+
+    let contentX = CONTENT_PAD_X;
+    let contentWidth = cw - CONTENT_PAD_X * 2;
+    let rowsTop = HEADER_TOP + HEADER_HEIGHT + HEADER_GAP;
+    let rowHeight = (ch - rowsTop - BOTTOM_PAD - ROW_GAP * (ROW_COUNT - 1)) / ROW_COUNT;
+    let ledX = Math.round(contentX);
+    let ledW = Math.round(contentWidth);
+    let ledH = Math.round(rowHeight);
+    let sx = contentWidth / 154.0;
+    let msgFont = jrhGetDotFont(8.6 * unit, true);
+    let insetThickness = Math.max(2, Math.round(0.32 * unit));
+
+    for(let row = 0; row < ROW_COUNT; row++) {
+        let model = rowModels[row];
+        if(model == null || model.kind != "message" || !model.scroll) {
+            continue;
+        }
+        let rowY = Math.round(rowsTop + row * (rowHeight + ROW_GAP));
+        g.setColor(jrhAwtColor(COLOR_LED_PANEL_BG));
+        g.fillRect(ledX, rowY, ledW, ledH);
+        jrhDrawCanvasMarqueeText(g, model.text, model.color,
+            contentX + 1 * sx, rowY, contentWidth - 2 * sx, ledH, msgFont, model.progress);
+        jrhApplyLedEffects(g, ledX, rowY, ledW, ledH, JRH_LED_MATRIX_ROWS);
+        jrhDrawLedPanelInset(g, ledX, rowY, ledW, ledH, insetThickness);
+        jrhUploadCanvasRegion(canvas, ledX, rowY, ledW, ledH);
+    }
+}
+
+/** 枠付きLCD発車標をGraphicsTextureへ描画する。 */
+function jrhLcdFramePaintCanvas(canvas, bgColor, theme, headerText, platformHidden, rowModels) {
+    const ROW_COUNT = 4;
+    let g = canvas.graphics;
+    let cw = canvas.width;
+    let ch = canvas.height;
+    let unit = Math.min(cw / 160.0, ch / 72.0);
+
+    const FRAME_MARGIN_X = 2.6 * unit;
+    const FRAME_MARGIN_Y = 1.6 * unit;
+    const BORDER_THICKNESS = Math.max(1, 0.6 * unit);
+    const CONTENT_PAD_X = 7.5 * unit;
+    const HEADER_TOP = FRAME_MARGIN_Y + 1.4 * unit;
+    const HEADER_HEIGHT = 8.6 * unit;
+    const HEADER_GAP = 1.6 * unit;
+    const BOTTOM_PAD = FRAME_MARGIN_Y + 1.4 * unit;
+    const ROW_GAP = 1.2 * unit;
+
+    let contentX = CONTENT_PAD_X;
+    let contentWidth = cw - CONTENT_PAD_X * 2;
+    let rowsTop = HEADER_TOP + HEADER_HEIGHT + HEADER_GAP;
+    let rowHeight = (ch - rowsTop - BOTTOM_PAD - ROW_GAP * (ROW_COUNT - 1)) / ROW_COUNT;
+
+    jrhConfigureGraphics(g);
+
+    g.setColor(jrhAwtColor(bgColor));
+    g.fillRect(0, 0, cw, ch);
+
+    jrhDrawRectBorder(g,
+        FRAME_MARGIN_X, FRAME_MARGIN_Y,
+        cw - FRAME_MARGIN_X * 2, ch - FRAME_MARGIN_Y * 2,
+        BORDER_THICKNESS, LCD_FRAME_BORDER_COLOR);
+
+    jrhFillRoundedRect(g,
+        contentX, HEADER_TOP, contentWidth, HEADER_HEIGHT,
+        1.1 * unit, LCD_FRAME_HEADER_BG);
+
+    // 上部案内ヘッダーは全筐体SansSerif、LED部はKHドット日比谷24を使用する。
+    let headerFont = jrhGetAwtFont(java.awt.Font.BOLD, 6.8 * unit, false);
+    jrhDrawCanvasText(g, headerText, theme.header,
+        contentX + 2.5 * unit, HEADER_TOP, contentWidth - 5 * unit, HEADER_HEIGHT,
+        headerFont, "center", true);
+
+    let ledX = Math.round(contentX);
+    let ledW = Math.round(contentWidth);
+    let ledH = Math.round(rowHeight);
+    let textFont = jrhGetDotFont(9.4 * unit, true);
+    let clockFont = jrhGetDotFont(10.6 * unit, true);
+    let msgFont = jrhGetDotFont(8.6 * unit, true);
+    let insetThickness = Math.max(2, Math.round(0.32 * unit));
+
+    for(let row = 0; row < ROW_COUNT; row++) {
+        let rowY = Math.round(rowsTop + row * (rowHeight + ROW_GAP));
+        g.setColor(jrhAwtColor(COLOR_LED_PANEL_BG));
+        g.fillRect(ledX, rowY, ledW, ledH);
+
+        let model = rowModels[row];
+        if(model != null) {
+            jrhLcdFramePaintLedRow(g, model, rowY, ledH, contentX, contentWidth, unit,
+                textFont, clockFont, msgFont);
+        }
+
+        jrhApplyLedEffects(g, ledX, rowY, ledW, ledH, JRH_LED_MATRIX_ROWS);
+        jrhDrawLedPanelInset(g, ledX, rowY, ledW, ledH, insetThickness);
+    }
+}
+
+/** 枠付きLCD発車標のLED1行分をKH Dot Kagurazaka 16で描画する。 */
+function jrhLcdFramePaintLedRow(g, model, rowY, rowHeight, contentX, contentWidth, unit, textFont, clockFont, msgFont) {
+    let sx = contentWidth / 154.0;
+    if(model.kind == "notice") {
+        jrhDrawLedText(g, model.text, model.color,
+            contentX + 1.5 * sx, rowY, contentWidth - 3 * sx, rowHeight, msgFont, "left", true);
+        return;
+    }
+
+    if(model.kind == "message") {
+        if(model.scroll) {
+            jrhDrawCanvasMarqueeText(g, model.text, model.color,
+                contentX + 1 * sx, rowY, contentWidth - 2 * sx, rowHeight, msgFont, model.progress);
+        } else {
+            jrhDrawLedText(g, model.text, model.color,
+                contentX + 1.5 * sx, rowY, contentWidth - 3 * sx, rowHeight, msgFont, "left", true);
+        }
+        return;
+    }
+
+    if(model.kind == "arrival") {
+        let routeText = model.routeNumber;
+        let destText = model.destination;
+
+        if(model.routeBgColor != null) {
+            g.setColor(jrhAwtColor(jrhAdjustRouteLedColor(model.routeBgColor)));
+            g.fillRect(Math.round(contentX + 0.8 * sx), Math.round(rowY + 0.5 * unit),
+                Math.round(53 * sx), Math.round(rowHeight - 1.0 * unit));
+        }
+
+        jrhDrawLedText(g, routeText, model.routeColor,
+            contentX + 1.8 * sx, rowY, 51 * sx, rowHeight, textFont, "left", true);
+        jrhDrawLedText(g, model.departure, model.departureColor,
+            contentX + 56.5 * sx, rowY, 31 * sx, rowHeight, clockFont, "left", true);
+
+        let destinationWidth = model.platformHidden ? 62 * sx : 51 * sx;
+        jrhDrawLedText(g, destText, model.destinationColor,
+            contentX + 90 * sx, rowY, destinationWidth, rowHeight, textFont, "left", true);
+
+        if(!model.platformHidden && model.platform != "") {
+            jrhDrawLedText(g, model.platform, model.platformColor,
+                contentX + 142.5 * sx, rowY, 10 * sx, rowHeight, clockFont, "right", true);
+        }
+    }
 }
 
 /** 先発列車の編成両数と、現在駅より先の停車駅を路線終点まで列挙する。 */
@@ -238,9 +385,10 @@ function create(ctx, state, pids) {
 
 /** ScriptInputの配色モードで枠付きLCD発車標を描画する。 */
 function render(ctx, state, pids) {
-    jrhLcdFrameRender(ctx, state, pids, jrhGetConfiguredTheme());
+    jrhLcdFrameRender(ctx, state, pids, jrhGetConfiguredTheme("gray"));
 }
 
 /** 枠付きLCD発車標の描画資源を解放する。 */
 function dispose(ctx, state, pids) {
+    jrhDisposeCanvas(state);
 }
