@@ -308,7 +308,7 @@ function jrhHomePaintCanvas(canvas, theme, headerText, rowModels) {
     let useSerif = Boolean(theme.showRouteColor);
     let ledX = Math.round(SIDE_MARGIN * sx);
     let ledW = Math.round((160.0 - SIDE_MARGIN * 2) * sx);
-    let headerFont = jrhGetAwtFont(java.awt.Font.BOLD, 9.0 * unit, false);
+    let headerFont = jrhGetAwtFont(java.awt.Font.PLAIN, 9.0 * unit, false);
     jrhDrawCanvasText(g, headerText, theme.header,
         ledX, 1.4 * sy, ledW, 9.6 * sy, headerFont, "left", true);
 

@@ -330,7 +330,7 @@ function jrhHomeFramePaintCanvas(canvas, bgColor, theme, headerText, platformHid
         1.1 * unit, HOME_FRAME_HEADER_BG);
 
     // 上部案内ヘッダーは全筐体SansSerif、LED部はKHドット日比谷24を使用する。
-    let headerFont = jrhGetAwtFont(java.awt.Font.BOLD, 6.8 * unit, false);
+    let headerFont = jrhGetAwtFont(java.awt.Font.PLAIN, 6.8 * unit, false);
     jrhDrawCanvasText(g, headerText, theme.header,
         contentX + 2.5 * sx, HEADER_TOP, contentWidth - 5 * sx, HEADER_HEIGHT,
         headerFont, "center", true);

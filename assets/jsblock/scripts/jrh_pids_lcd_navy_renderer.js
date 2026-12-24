@@ -246,7 +246,7 @@ function jrhLcdPaintCanvas(canvas, pidsW, pidsH, theme, headerText, rowModels) {
     let useSerif = Boolean(theme.showRouteColor);
     let ledX = Math.round(outerPaddingX);
     let ledW = Math.round(cw - outerPaddingX * 2);
-    let headerFont = jrhGetAwtFont(java.awt.Font.BOLD, 8.0 * unit, false);
+    let headerFont = jrhGetAwtFont(java.awt.Font.PLAIN, 8.0 * unit, false);
     jrhDrawCanvasText(g, headerText, theme.header,
         ledX, 1.0 * py, ledW, headerHeight, headerFont, "left", true);
 
