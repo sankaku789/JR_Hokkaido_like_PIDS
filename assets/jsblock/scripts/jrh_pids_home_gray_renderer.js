@@ -400,7 +400,7 @@ function jrhHomeFramePaintLedRow(g, model, rowY, rowHeight, contentX, contentWid
         jrhDrawLedText(g, routeText, model.routeColor,
             contentX + 1.8 * sx, rowY, 51 * sx, rowHeight, textFont, "left", true);
         jrhDrawLedText(g, model.departure, model.departureColor,
-            contentX + 56.5 * sx, rowY, 31 * sx, rowHeight, clockFont, "left", true);
+            contentX + 56.5 * sx, rowY, 29.5 * sx, rowHeight, clockFont, "right", true);
 
         let destinationWidth = model.platformHidden ? 62 * sx : 51 * sx;
         jrhDrawLedText(g, destText, model.destinationColor,

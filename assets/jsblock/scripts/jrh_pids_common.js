@@ -495,10 +495,10 @@ function getTopArrivalsByDepartureTime(pids, excludeOutOfService, limit) {
     return result;
 }
 
-/** エポック時刻を時刻表示（時:分）へ整形する。 */
+/** エポック時刻を時刻表示（時:分、時の0埋めなし）へ整形する。 */
 function formatClock(epochMillis) {
     let date = new Date(epochMillis);
-    return pad2(date.getHours()) + ":" + pad2(date.getMinutes());
+    return date.getHours() + ":" + pad2(date.getMinutes());
 }
 
 /** 数値を2桁のゼロ埋め文字列へ変換する。 */

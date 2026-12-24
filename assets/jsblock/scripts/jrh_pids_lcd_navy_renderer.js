@@ -304,7 +304,7 @@ function jrhLcdPaintLedRow(g, model, ledX, ledW, rowY, rowHeight, py, textFont, 
         jrhDrawLedText(g, routeText, model.routeColor,
             ledX + 1.8 * sx, rowY, 50 * sx, rowHeight, textFont, "left", true);
         jrhDrawLedText(g, model.departure, model.departureColor,
-            ledX + 56.0 * sx, rowY, 31 * sx, rowHeight, clockFont, "left", true);
+            ledX + 56.0 * sx, rowY, 29.5 * sx, rowHeight, clockFont, "right", true);
 
         let destinationWidth = model.platformHidden ? 64 * sx : 53 * sx;
         jrhDrawLedText(g, destText, model.destinationColor,
