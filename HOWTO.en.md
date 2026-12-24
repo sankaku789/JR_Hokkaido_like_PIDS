@@ -1,3 +1,6 @@
+> [!NOTE]
+> Fonts and color schemes have been updated in the v6.0 update. Please note that this chapter uses images of housings from v5.0 and earlier.
+
 ## Usage
 
 Train information is displayed in the following order:
