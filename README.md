@@ -30,9 +30,8 @@ JR北海道風のデザインをした発車標を追加します。
 
 [こちらをご覧ください。](HOWTO.md)
 
-## 注意
-- 時刻以外のテキストは文字数が長いと縮小されて表示されます。メッセージ、駅名などが長すぎると表示できても小さいことがありますので、ご注意ください。
-- MTR側のカスタムフォントが有効な環境では、PIDS内の文字描画に Minecraft の Unifont を指定します。
+> [!NOTE]
+> 時刻以外のテキストは文字数が長いと縮小されて表示されます。メッセージ、駅名などが長すぎると表示できても小さいことがありますので、ご注意ください。
 
 ## 変更したい場合
 
@@ -51,4 +50,13 @@ JR北海道風のデザインをした発車標を追加します。
 編集後は `F3 + T` で再読み込みしてください。
 
 ## ライセンス
-本リソースパックは、CC BY-NC-SA 4.0にて配布されます。
+本リソースパック（作者が作成・改変した部分）は、CC BY-NC-SA 4.0にて配布されます（[LICENSE](LICENSE) 参照）。
+
+同梱している第三者フォントは CC BY-NC-SA 4.0 の対象外であり、それぞれの権利者の条件に従います（詳細は [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) を参照してください）。
+
+- **JFドットAyuゴシック20**（`assets/jsblock/fonts/jf_dot_ayu_20.ttf`）
+  - 原版: Ayu ビットマップフォント（After X-TT Project） / TrueTypeフォント化・頒布: 自家製フォント工房
+  - ライセンス: パブリックドメイン（利用・改変・再配布自由 / http://jikasei.me/font/jf-dotfont/）
+- **KHドット日比谷24**（`assets/jsblock/fonts/kh_dot_hibiya_24.ttf`）
+  - 著作権表示: Copyright (c) Keitarou Hiraki, Font Silo. 1990-2015（平木敬太郎） / TrueTypeフォント化・頒布: 自家製フォント工房
+  - ライセンス: SIL Open Font License 1.1（[kh_dot_hibiya_24-ofl.txt](assets/jsblock/fonts/kh_dot_hibiya_24-ofl.txt) / http://jikasei.me/font/kh-dotfont/）

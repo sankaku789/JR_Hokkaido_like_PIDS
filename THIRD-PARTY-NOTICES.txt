@@ -1,0 +1,18 @@
+THIRD-PARTY NOTICES
+
+パック本体のライセンス:
+  作者が作成・改変した部分は CC BY-NC-SA 4.0 です（LICENSE参照）。
+  以下の第三者素材は除外され、それぞれの権利者の条件に従います。
+
+電光掲示板LED表示フォント:
+  JFドットAyuゴシック20 / JF-Dot-Ayu20 (http://jikasei.me/font/jf-dotfont/)
+  原版: Ayu ビットマップフォント（After X-TT Project） / TrueTypeフォント化・頒布: 自家製フォント工房
+  ライセンス: パブリックドメイン（利用・改変・再配布自由、出典: http://jikasei.me/font/jf-dotfont/）
+  - 紺色筐体・3色LED電光掲示板（PIDS）のLED表示部の実行時描画に使用しています（フォントファイルは未改変で同梱）。
+
+  KH Dot Hibiya 24 / KHドット日比谷24 (http://jikasei.me/font/kh-dotfont/)
+  著作権表示: Copyright (c) Keitarou Hiraki, Font Silo. 1990-2015（平木敬太郎） / TrueTypeフォント化・頒布: 自家製フォント工房
+  SIL Open Font License 1.1: assets/jsblock/fonts/kh_dot_hibiya_24-ofl.txt
+  - 紺色筐体・フルカラーLEDおよびねずみ色筐体（3色・フルカラー）電光掲示板（PIDS）のLED表示部の実行時描画に使用しています（フォントファイルは未改変で同梱）。
+
+今後素材を追加した場合は、このファイルに出典・ライセンスを追記すること。

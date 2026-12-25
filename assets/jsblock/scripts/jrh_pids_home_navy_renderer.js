@@ -5,17 +5,12 @@ include(Resources.id("jsblock:scripts/jrh_pids_common.js"));
 const jrhHomeMessageSwitchIntervalMs = 15000;
 const jrhPreviousStationDepartureDefaultText = "隣の駅を出ました。";
 const jrhPreviousStationBlinkCount = 4;
+const JRH_HOME_CANVAS_TARGET_HEIGHT = 240;
 
 /** ホーム発車標全体を描画する。 */
 function jrhHomeRender(ctx, state, pids, theme) {
     let w = pids.width;
     let h = pids.height;
-    let sx = w / 160.0;
-    let sy = h / 48.0;
-    let unit = Math.min(sx, sy);
-    const HEADER_HEIGHT = 14;
-    const ROW_HEIGHT = 13;
-    const ROW_GAP = 4;
 
     let previousStationDepartureText = SCRIPT_INPUT.previousStationDepartureText == null
         ? jrhPreviousStationDepartureDefaultText
@@ -93,16 +88,11 @@ function jrhHomeRender(ctx, state, pids, theme) {
     let previousDepartureMessageVisible = previousDepartureMessageActive &&
         Math.floor(currentTimeMs / warningBlinkIntervalMs) % 2 == 0;
 
-    rectangle(ctx, "Navy background", 0, 0, w, h, theme.background);
-    rectangle(ctx, "Departure row 1", 5 * sx, HEADER_HEIGHT * sy, 150 * sx, ROW_HEIGHT * sy, COLOR_BLACK);
-    rectangle(ctx, "Departure row 2", 5 * sx, (HEADER_HEIGHT + ROW_HEIGHT + ROW_GAP) * sy, 150 * sx, ROW_HEIGHT * sy, COLOR_BLACK);
-
     let headerMessage = pids.getCustomMessage(0);
     if(headerMessage == null || headerMessage.trim() == "") {
         headerMessage = SCRIPT_INPUT.directionText;
     }
-    drawText(ctx, "Header message", currentLanguage(headerMessage, languageIndex), theme.header,
-        7 * sx, 3 * sy, 146 * sx, 9, 1.05 * unit, "left", true);
+    let headerText = currentLanguage(headerMessage, languageIndex);
 
     let secondMessage = pids.getCustomMessage(1);
     let hasSecondMessage = secondMessage != null && secondMessage.trim() != "";
@@ -117,102 +107,285 @@ function jrhHomeRender(ctx, state, pids, theme) {
     let showAlternatingMessage = hasSecondMessage &&
         messageCycleElapsed >= jrhHomeMessageSwitchIntervalMs;
 
+    let platformHidden = pids.isPlatformNumberHidden();
+    let rowModels = [];
     for(let row = 0; row < 2; row++) {
         let arrival = row < displayArrivals.length ? displayArrivals[row] : null;
-        let rowY = (HEADER_HEIGHT + row * (ROW_HEIGHT + ROW_GAP)) * sy;
-
         if(row == 1 && previousDepartureMessageActive) {
-            if(previousDepartureMessageVisible) {
-                drawText(ctx, "Previous station departure", previousStationDepartureText, theme.warning,
-                    7 * sx, rowY + 2 * sy, 146 * sx, 9, 1.08 * unit, "left", true);
-            }
+            rowModels.push(previousDepartureMessageVisible
+                ? {kind: "notice", text: previousStationDepartureText, color: theme.warning}
+                : {kind: "empty"});
             continue;
         }
-
         if(row == 1 && arrivalWarningActive) {
-            if(warningBlinkVisible) {
-                drawText(ctx, "Arrival warning", SCRIPT_INPUT.arrivalWarningText, theme.warning,
-                    7 * sx, rowY + 2 * sy, 146 * sx, 9, 1.08 * unit, "left", true);
-            }
+            rowModels.push(warningBlinkVisible
+                ? {kind: "notice", text: jrhText(SCRIPT_INPUT.arrivalWarningText), color: theme.warning}
+                : {kind: "empty"});
             continue;
         }
-
         if(row == 1 && hasSecondMessage && (secondRowHidden || showAlternatingMessage)) {
             let marqueeProgress = !secondRowHidden && secondMessageScrolls
                 ? (messageCycleElapsed - jrhHomeMessageSwitchIntervalMs) / secondMessageDurationMs
                 : null;
-            jrhHomeDrawMessageRow(ctx, secondMessageText, rowY, sx, sy, unit, theme, marqueeProgress);
+            let scroll = secondMessageScrolls;
+            rowModels.push({
+                kind: "message",
+                text: secondMessageText,
+                color: theme.message,
+                scroll: scroll,
+                progress: scroll ? jrhComputeMarqueeProgress(secondMessageText, currentTimeMs, marqueeProgress) : 0,
+                tick: scroll ? jrhComputeMarqueeCacheTick(secondMessageText, currentTimeMs, marqueeProgress) : 0
+            });
             continue;
         }
-
         if(arrival == null) {
-            if(row == 0) {
-                drawText(ctx, "No train", SCRIPT_INPUT.noTrainText, theme.noTrain,
-                    7 * sx, rowY + 2 * sy, 146 * sx, 9, 1.08 * unit, "left", true);
-            }
+            rowModels.push(row == 0
+                ? {kind: "notice", text: jrhText(SCRIPT_INPUT.noTrainText), color: theme.noTrain}
+                : {kind: "empty"});
             continue;
         }
-
-        jrhHomeDrawArrivalRow(ctx, pids, arrival, row, rowY, sx, sy, unit, theme, languageIndex, showDelay);
+        rowModels.push(jrhHomeBuildArrivalModel(arrival, platformHidden, theme, languageIndex, showDelay));
     }
+
+    let canvasSize = jrhComputeCanvasSize(w, h, JRH_HOME_CANVAS_TARGET_HEIGHT);
+    let canvas = jrhEnsureCanvas(state, canvasSize.width, canvasSize.height);
+    let staticKey = jrhHomeBuildCacheKey(canvasSize, theme, headerText, platformHidden, rowModels, false);
+    let cacheKey = jrhHomeBuildCacheKey(canvasSize, theme, headerText, platformHidden, rowModels, true);
+    if(staticKey != state.jrhCanvasStaticKey) {
+        jrhHomePaintCanvas(canvas, theme, headerText, rowModels);
+        canvas.upload();
+        state.jrhCanvasStaticKey = staticKey;
+        state.jrhCanvasKey = cacheKey;
+    } else if(cacheKey != state.jrhCanvasKey) {
+        jrhHomePaintMarqueeRows(canvas, theme, rowModels);
+        state.jrhCanvasKey = cacheKey;
+    }
+
+    jrhDrawCanvas(ctx, "Home PIDS canvas", canvas, w, h, jrhHomeGetLedRects(canvas));
 }
 
-/** ホーム発車標の列車情報1行を描画する。 */
-function jrhHomeDrawArrivalRow(ctx, pids, arrival, row, rowY, sx, sy, unit, theme, languageIndex, showDelay) {
+/** ホーム発車標のLED発光領域（キャンバス座標）を返す。 */
+function jrhHomeGetLedRects(canvas) {
+    let sx = canvas.width / 160.0;
+    let sy = canvas.height / 48.0;
+    const HEADER_HEIGHT = 12.5;
+    const ROW_HEIGHT = 15.2;
+    const ROW_GAP = 2.6;
+    const SIDE_MARGIN = 9.5;
+    let ledX = Math.round(SIDE_MARGIN * sx);
+    let ledW = Math.round((160.0 - SIDE_MARGIN * 2) * sx);
+    let ledH = Math.round(ROW_HEIGHT * sy);
+    let rects = [];
+    for(let row = 0; row < 2; row++) {
+        rects.push({
+            x: ledX,
+            y: Math.round((HEADER_HEIGHT + row * (ROW_HEIGHT + ROW_GAP)) * sy),
+            w: ledW,
+            h: ledH
+        });
+    }
+    return rects;
+}
+
+/** ホーム発車標の1行分の表示モデルを組み立てる。 */
+function jrhHomeBuildArrivalModel(arrival, platformHidden, theme, languageIndex, showDelay) {
     if(jrhIsOutOfService(arrival)) {
         let outOfServiceText = SCRIPT_INPUT.outOfServiceText == null
             ? "回送|Out Of Service" : SCRIPT_INPUT.outOfServiceText;
-        drawText(ctx, "Out of service " + row,
-            currentLanguage(outOfServiceText, languageIndex), theme.outOfService,
-            7 * sx, rowY + 2 * sy, 49 * sx, 9, 1.12 * unit, "left", true);
-        if(!pids.isPlatformNumberHidden()) {
-            drawText(ctx, "Platform " + row, currentLanguage(arrival.platformName(), languageIndex), theme.platform,
-                153 * sx, rowY + 1.3 * sy, 8 * sx, 9, 1.32 * unit, "right", "stretch");
-        }
-        return;
+        return {
+            kind: "outOfService",
+            text: currentLanguage(outOfServiceText, languageIndex),
+            color: theme.outOfService,
+            platform: platformHidden ? "" : currentLanguage(arrival.platformName(), languageIndex),
+            platformColor: theme.platform
+        };
     }
 
     let routeNumber = currentLanguage(arrival.routeNumber(), languageIndex);
     let departure = formatClock(jrhDisplayDepartureTime(arrival));
     let destination = currentDestinationOrDelay(arrival, languageIndex, showDelay);
-    let destinationColor = jrhIsDelayVisible(arrival, showDelay) ? COLOR_RED : theme.destination;
-    let platform = currentLanguage(arrival.platformName(), languageIndex);
+    let destinationColor = jrhIsDelayVisible(arrival, showDelay) ? theme.warning : theme.destination;
+    let platform = platformHidden ? "" : currentLanguage(arrival.platformName(), languageIndex);
 
-    if(theme.showRouteColor && jrhRouteNumberIsPresent(routeNumber)) {
-        rectangle(ctx, "Route color " + row,
-            6 * sx, rowY + 1 * sy, 52 * sx, 11 * sy, arrival.routeColor());
+    return {
+        kind: "arrival",
+        routeNumber: routeNumber,
+        routeBgColor: theme.showRouteColor && jrhRouteNumberIsPresent(routeNumber)
+            ? arrival.routeColor() : null,
+        routeColor: jrhResolveRouteTextColor(theme, arrival),
+        departure: departure,
+        departureColor: theme.departure,
+        destination: destination,
+        destinationColor: destinationColor,
+        platform: platform,
+        platformColor: theme.platform,
+        platformHidden: platformHidden
+    };
+}
+
+/** ホーム発車標の再描画判定用キャッシュキーを生成する。 */
+function jrhHomeBuildCacheKey(canvasSize, theme, headerText, platformHidden, rowModels, includeTick) {
+    let parts = [
+        canvasSize.width, canvasSize.height,
+        theme.background, theme.header, theme.showRouteColor ? 1 : 0,
+        platformHidden ? 1 : 0, headerText
+    ];
+    for(let i = 0; i < rowModels.length; i++) {
+        let m = rowModels[i];
+        if(m.kind == "arrival") {
+            parts.push("A", m.routeNumber, m.routeBgColor, m.routeColor,
+                m.departure, m.departureColor, m.destination, m.destinationColor,
+                m.platform, m.platformColor, m.platformHidden ? 1 : 0);
+        } else if(m.kind == "outOfService") {
+            parts.push("O", m.text, m.color, m.platform, m.platformColor);
+        } else if(m.kind == "message") {
+            parts.push("M", m.text, m.color, m.scroll ? 1 : 0, includeTick ? m.tick : 0);
+        } else if(m.kind == "notice") {
+            parts.push("N", m.text, m.color);
+        } else {
+            parts.push("E");
+        }
     }
+    return parts.join("\u0001");
+}
 
-    drawText(ctx, "Route number " + row, routeNumber, theme.route,
-        7 * sx, rowY + 2 * sy, 49 * sx, 9, 1.12 * unit, "left", true);
-    drawText(ctx, "Departure " + row, departure, theme.departure,
-        65 * sx, rowY + 1 * sy, 27 * sx, 9, 1.32 * unit, "left", "stretch");
-    drawText(ctx, "Destination " + row, destination, destinationColor,
-        96 * sx, rowY + 2 * sy, 48 * sx, 9, 1.12 * unit, "left", true);
+/** ホーム発車標のマーキー行だけを部分再描画・部分アップロードする。 */
+function jrhHomePaintMarqueeRows(canvas, theme, rowModels) {
+    let g = canvas.graphics;
+    let cw = canvas.width;
+    let ch = canvas.height;
+    let sx = cw / 160.0;
+    let sy = ch / 48.0;
+    let unit = Math.min(sx, sy);
+    const HEADER_HEIGHT = 12.5;
+    const ROW_HEIGHT = 15.2;
+    const ROW_GAP = 2.6;
+    const SIDE_MARGIN = 9.5;
 
-    if(!pids.isPlatformNumberHidden()) {
-        drawText(ctx, "Platform " + row, platform, theme.platform,
-            153 * sx, rowY + 1.3 * sy, 8 * sx, 9, 1.32 * unit, "right", "stretch");
+    let useSerif = Boolean(theme.showRouteColor);
+    let ledX = Math.round(SIDE_MARGIN * sx);
+    let ledW = Math.round((160.0 - SIDE_MARGIN * 2) * sx);
+    let ledH = Math.round(ROW_HEIGHT * sy);
+    let rowSx = ledW / 155.0;
+    let textFont = jrhGetDotFont(10.0 * unit, useSerif);
+    let insetThickness = Math.max(2, Math.round(0.35 * unit));
+
+    for(let row = 0; row < 2; row++) {
+        let model = rowModels[row];
+        if(model == null || model.kind != "message" || !model.scroll) {
+            continue;
+        }
+        let rowY = Math.round((HEADER_HEIGHT + row * (ROW_HEIGHT + ROW_GAP)) * sy);
+        g.setColor(jrhAwtColor(COLOR_LED_PANEL_BG));
+        g.fillRect(ledX, rowY, ledW, ledH);
+        jrhDrawCanvasMarqueeText(g, model.text, model.color,
+            ledX + 1.0 * rowSx, rowY, ledW - 2.0 * rowSx, ledH, textFont, model.progress);
+        jrhApplyLedEffects(g, ledX, rowY, ledW, ledH, JRH_LED_MATRIX_ROWS);
+        jrhDrawLedPanelInset(g, ledX, rowY, ledW, ledH, insetThickness);
+        jrhUploadCanvasRegion(canvas, ledX, rowY, ledW, ledH);
     }
 }
 
-/** ホーム発車標の追加メッセージ行を描画する。 */
-function jrhHomeDrawMessageRow(ctx, message, rowY, sx, sy, unit, theme, marqueeProgress) {
-    let scale = 1.08 * unit;
-    let text = createPidsText("Second message")
-        .text(message)
-        .color(theme.message)
-        .pos(7 * sx, rowY + 2 * sy)
-        .size((140 * sx) / scale, 9)
-        .scale(scale)
-        .leftAlign();
-    if(Array.from(message).length >= MESSAGE_SCROLL_MIN_CHARS) {
-        text.marquee(getMessageMarqueeDuration(message));
-        if(marqueeProgress != null) {
-            text.withMarqueeProgress(marqueeProgress);
+/** ホーム発車標をGraphicsTextureへ描画する。 */
+function jrhHomePaintCanvas(canvas, theme, headerText, rowModels) {
+    let g = canvas.graphics;
+    let cw = canvas.width;
+    let ch = canvas.height;
+    let sx = cw / 160.0;
+    let sy = ch / 48.0;
+    let unit = Math.min(sx, sy);
+    const HEADER_HEIGHT = 12.5;
+    const ROW_HEIGHT = 15.2;
+    const ROW_GAP = 2.6;
+    const SIDE_MARGIN = 9.5;
+
+    jrhConfigureGraphics(g);
+
+    g.setColor(jrhAwtColor(theme.background));
+    g.fillRect(0, 0, cw, ch);
+
+    // 上部案内ヘッダーは全筐体SansSerif、LED部は3色=JFドットAyuゴシック20 / フルカラー=KHドット日比谷24を使用。
+    let useSerif = Boolean(theme.showRouteColor);
+    let ledX = Math.round(SIDE_MARGIN * sx);
+    let ledW = Math.round((160.0 - SIDE_MARGIN * 2) * sx);
+    let headerFont = jrhGetAwtFont(java.awt.Font.PLAIN, 9.0 * unit, false);
+    jrhDrawCanvasText(g, headerText, theme.header,
+        ledX, 1.4 * sy, ledW, 9.6 * sy, headerFont, "left", true);
+
+    let ledH = Math.round(ROW_HEIGHT * sy);
+    let textFont = jrhGetDotFont(10.0 * unit, useSerif);
+    let clockFont = jrhGetDotFont(11.2 * unit, useSerif);
+    let insetThickness = Math.max(2, Math.round(0.35 * unit));
+
+    for(let row = 0; row < 2; row++) {
+        let rowY = Math.round((HEADER_HEIGHT + row * (ROW_HEIGHT + ROW_GAP)) * sy);
+        g.setColor(jrhAwtColor(COLOR_LED_PANEL_BG));
+        g.fillRect(ledX, rowY, ledW, ledH);
+
+        let model = rowModels[row];
+        if(model != null) {
+            jrhHomePaintLedRow(g, model, ledX, ledW, rowY, ledH, sy, textFont, clockFont);
+        }
+
+        jrhApplyLedEffects(g, ledX, rowY, ledW, ledH, JRH_LED_MATRIX_ROWS);
+        jrhDrawLedPanelInset(g, ledX, rowY, ledW, ledH, insetThickness);
+    }
+}
+
+/** ホーム発車標のLED1行分を描画する。 */
+function jrhHomePaintLedRow(g, model, ledX, ledW, rowY, rowHeight, sy, textFont, clockFont) {
+    let sx = ledW / 155.0;
+    if(model.kind == "notice") {
+        jrhDrawLedText(g, model.text, model.color,
+            ledX + 1.5 * sx, rowY, ledW - 3.0 * sx, rowHeight, textFont, "left", true);
+        return;
+    }
+
+    if(model.kind == "message") {
+        if(model.scroll) {
+            jrhDrawCanvasMarqueeText(g, model.text, model.color,
+                ledX + 1.0 * sx, rowY, ledW - 2.0 * sx, rowHeight, textFont, model.progress);
+        } else {
+            jrhDrawLedText(g, model.text, model.color,
+                ledX + 1.5 * sx, rowY, ledW - 3.0 * sx, rowHeight, textFont, "left", true);
+        }
+        return;
+    }
+
+    if(model.kind == "outOfService") {
+        jrhDrawLedText(g, model.text, model.color,
+            ledX + 1.5 * sx, rowY, 52 * sx, rowHeight, textFont, "left", true);
+        if(model.platform != "") {
+            jrhDrawLedText(g, model.platform, model.platformColor,
+                ledX + 145.5 * sx, rowY, 8 * sx, rowHeight, clockFont, "right", true);
+        }
+        return;
+    }
+
+    if(model.kind == "arrival") {
+        let routeText = model.routeNumber;
+        let destText = model.destination;
+
+        if(model.routeBgColor != null) {
+            g.setColor(jrhAwtColor(jrhAdjustRouteLedColor(model.routeBgColor)));
+            g.fillRect(Math.round(ledX + 0.7 * sx), Math.round(rowY + 0.7 * sy),
+                Math.round(52 * sx), Math.round(rowHeight - 1.4 * sy));
+        }
+
+        jrhDrawLedText(g, routeText, model.routeColor,
+            ledX + 1.7 * sx, rowY, 50 * sx, rowHeight, textFont, "left", true);
+        jrhDrawLedText(g, model.departure, model.departureColor,
+            ledX + 55.5 * sx, rowY, 29.5 * sx, rowHeight, clockFont, "right", true);
+
+        let destinationWidth = model.platformHidden ? 64 * sx : 52 * sx;
+        jrhDrawLedText(g, destText, model.destinationColor,
+            ledX + 89.0 * sx, rowY, destinationWidth, rowHeight, textFont, "left", true);
+
+        if(!model.platformHidden && model.platform != "") {
+            jrhDrawLedText(g, model.platform, model.platformColor,
+                ledX + 145.5 * sx, rowY, 8 * sx, rowHeight, clockFont, "right", true);
         }
     }
-    text.draw(ctx);
 }
 
 /** ホーム発車標の描画状態を初期化する。 */
@@ -221,9 +394,10 @@ function create(ctx, state, pids) {
 
 /** ScriptInputの配色モードでホーム発車標を描画する。 */
 function render(ctx, state, pids) {
-    jrhHomeRender(ctx, state, pids, jrhGetConfiguredTheme());
+    jrhHomeRender(ctx, state, pids, jrhGetConfiguredTheme("navy"));
 }
 
 /** ホーム発車標の描画資源を解放する。 */
 function dispose(ctx, state, pids) {
+    jrhDisposeCanvas(state);
 }

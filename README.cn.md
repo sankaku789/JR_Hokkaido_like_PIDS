@@ -51,4 +51,13 @@
 编辑后，请按`F3 + T`重新加载资源。
 
 ## 许可证
-本资源包采用 CC BY-NC-SA 4.0 许可证发布。
+本资源包（作者创作与修改的部分）采用 CC BY-NC-SA 4.0 许可证发布（详见 [LICENSE](LICENSE)）。
+
+随附的第三方字体不在 CC BY-NC-SA 4.0 范围内，分别遵循各自权利人的许可条款（详见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)）：
+
+- **JF-Dot-Ayu20**（`assets/jsblock/fonts/jf_dot_ayu_20.ttf`）
+  - 原版：Ayu Bitmap Font（After X-TT Project） / TrueType 化与发布：自家製フォント工房
+  - 许可证：公有领域（Public Domain / http://jikasei.me/font/jf-dotfont/）
+- **KH Dot Hibiya 24**（`assets/jsblock/fonts/kh_dot_hibiya_24.ttf`）
+  - 版权声明：Copyright (c) Keitarou Hiraki, Font Silo. 1990-2015（平木敬太郎） / TrueType 化与发布：自家製フォント工房
+  - 许可证：SIL Open Font License 1.1（[kh_dot_hibiya_24-ofl.txt](assets/jsblock/fonts/kh_dot_hibiya_24-ofl.txt) / http://jikasei.me/font/kh-dotfont/）

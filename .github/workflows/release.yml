@@ -19,7 +19,7 @@ jobs:
       - name: Create zip
         run: |
           mkdir -p dist
-          zip -r "dist/${{ github.event.repository.name }}-${{ github.ref_name }}.zip" pack.mcmeta pack.png assets
+          zip -r "dist/${{ github.event.repository.name }}-${{ github.ref_name }}.zip" pack.mcmeta pack.png LICENSE THIRD-PARTY-NOTICES.txt assets
 
       - name: Create GitHub Release
         run: |
